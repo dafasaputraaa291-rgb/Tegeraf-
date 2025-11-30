@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Web</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0e1621;
+            color: #e6e6e6;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 25%;
+            background-color: #17212b;
+            border-right: 1px solid #0e1621;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            background-color: #17212b;
+            border-bottom: 1px solid #0e1621;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-box {
+            background-color: #242f3d;
+            margin: 10px 15px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box i {
+            color: #6b7b8d;
+            margin-right: 10px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: #e6e6e6;
+            width: 100%;
+            outline: none;
+        }
+
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #0e1621;
+            display: flex;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .chat-item:hover {
+            background-color: #1e2c3a;
+        }
+
+        .chat-item.active {
+            background-color: #2b5278;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin-right: 15px;
+            background-color: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .chat-info {
+            flex: 1;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .chat-name {
+            font-weight: bold;
+        }
+
+        .chat-time {
+            font-size: 12px;
+            color: #6b7b8d;
+        }
+
+        .chat-preview {
+            font-size: 14px;
+            color: #6b7b8d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        /* Main Chat Area */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .chat-header-main {
+            padding: 15px;
+            background-color: #17212b;
+            border-bottom: 1px solid #0e1621;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header-info {
+            margin-left: 15px;
+        }
+
+        .chat-status {
+            font-size: 13px;
+            color: #6b7b8d;
+            margin-top: 3px;
+        }
+
+        .chat-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 15px;
+        }
+
+        .chat-actions i {
+            color: #6b7b8d;
+            cursor: pointer;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #0e1621;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 65%;
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .message.received {
+            background-color: #182533;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+
+        .message.sent {
+            background-color: #2b5278;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #6b7b8d;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .message-input-container {
+            padding: 15px;
+            background-color: #17212b;
+            display: flex;
+            align-items: center;
+        }
+
+        .message-input {
+            flex: 1;
+            background-color: #242f3d;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 20px;
+            color: #e6e6e6;
+            outline: none;
+            resize: none;
+            height: 45px;
+            line-height: 21px;
+        }
+
+        .message-actions {
+            display: flex;
+            margin-left: 15px;
+            gap: 15px;
+        }
+
+        .message-actions i {
+            color: #6b7b8d;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0e1621;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #3d546f;
+            border-radius: 3px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+            }
+            
+            .main-chat {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Telegram</h2>
+            <div class="sidebar-actions">
+                <i class="fas fa-edit"></i>
+            </div>
+        </div>
+        
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" placeholder="Cari">
+        </div>
+        
+        <div class="chat-list">
+            <div class="chat-item active">
+                <div class="avatar" style="background-color: #e74c3c;">A</div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Alex Johnson</div>
+                        <div class="chat-time">12:45</div>
+                    </div>
+                    <div class="chat-preview">Hai, apa kabar? Sudah lihat dokumentasi terbaru?</div>
+                </div>
+            </div>
+            
+            <div class="chat-item">
+                <div class="avatar" style="background-color: #3498db;">S</div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Sarah Miller</div>
+                        <div class="chat-time">10:30</div>
+                    </div>
+                    <div class="chat-preview">Rapat besok pindah jam 2 siang</div>
+                </div>
+            </div>
+            
+            <div class="chat-item">
+                <div class="avatar" style="background-color: #2ecc71;">T</div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Tim Designer</div>
+                        <div class="chat-time">Kemarin</div>
+                    </div>
+                    <div class="chat-preview">Maria: Saya sudah upload mockup terbaru</div>
+                </div>
+            </div>
+            
+            <div class="chat-item">
+                <div class="avatar" style="background-color: #9b59b6;">M</div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Mike Wilson</div>
+                        <div class="chat-time">Kemarin</div>
+                    </div>
+                    <div class="chat-preview">Terima kasih atas bantuannya!</div>
+                </div>
+            </div>
+            
+            <div class="chat-item">
+                <div class="avatar" style="background-color: #f39c12;">C</div>
+                <div class="chat-info">
+                    <div class="chat-header">
+                        <div class="chat-name">Channel Berita</div>
+                        <div class="chat-time">22/05</div>
+                    </div>
+                    <div class="chat-preview">Pembaruan sistem akan dilakukan malam ini</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Chat Area -->
+    <div class="main-chat">
+        <div class="chat-header-main">
+            <div class="avatar" style="background-color: #e74c3c;">A</div>
+            <div class="chat-header-info">
+                <div class="chat-name">Alex Johnson</div>
+                <div class="chat-status">online</div>
+            </div>
+            <div class="chat-actions">
+                <i class="fas fa-search"></i>
+                <i class="fas fa-phone-alt"></i>
+                <i class="fas fa-video"></i>
+                <i class="fas fa-ellipsis-v"></i>
+            </div>
+        </div>
+        
+        <div class="messages-container">
+            <div class="message received">
+                Hai, apa kabar? Sudah lihat dokumentasi terbaru?
+                <div class="message-time">12:43</div>
+            </div>
+            
+            <div class="message sent">
+                Halo Alex! Baik, baru saja melihatnya. Sangat informatif!
+                <div class="message-time">12:45</div>
+            </div>
+            
+            <div class="message received">
+                Bagus! Ada pertanyaan tentang bagian implementasinya?
+                <div class="message-time">12:46</div>
+            </div>
+            
+            <div class="message sent">
+                Saya sedikit bingung dengan bagian autentikasi. Bisa dijelaskan lebih lanjut?
+                <div class="message-time">12:47</div>
+            </div>
+            
+            <div class="message received">
+                Tentu, saya akan kirimkan contoh kodenya.
+                <div class="message-time">12:48</div>
+            </div>
+            
+            <div class="message received">
+                <pre style="background: rgba(255,255,255,0.1); padding: 10px; border-radius: 5px; overflow-x: auto;">
+function authenticateUser(username, password) {
+    // Proses autentikasi
+    const token = generateToken(username);
+    return token;
+}</pre>
+                <div class="message-time">12:49</div>
+            </div>
+            
+            <div class="message sent">
+                Oh, sekarang lebih jelas. Terima kasih banyak!
+                <div class="message-time">12:50</div>
+            </div>
+        </div>
+        
+        <div class="message-input-container">
+            <i class="fas fa-paperclip"></i>
+            <textarea class="message-input" placeholder="Ketik pesan..."></textarea>
+            <div class="message-actions">
+                <i class="far fa-smile"></i>
+                <i class="fas fa-microphone"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Auto scroll to bottom of messages
+        const messagesContainer = document.querySelector('.messages-container');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        
+        // Handle message sending
+        const messageInput = document.querySelector('.message-input');
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                const message = messageInput.value.trim();
+                if (message) {
+                    const messagesContainer = document.querySelector('.messages-container');
+                    const newMessage = document.createElement('div');
+                    newMessage.className = 'message sent';
+                    
+                    const now = new Date();
+                    const timeString = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+                    
+                    newMessage.innerHTML = `
+                        ${message}
+                        <div class="message-time">${timeString}</div>
+                    `;
+                    
+                    messagesContainer.appendChild(newMessage);
+                    messageInput.value = '';
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                }
+            }
+        });
+        
+        // Simulate received message after some time
+        setTimeout(() => {
+            const messagesContainer = document.querySelector('.messages-container');
+            const newMessage = document.createElement('div');
+            newMessage.className = 'message received';
+            
+            const now = new Date();
+            const timeString = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            newMessage.innerHTML = `
+                Jika ada pertanyaan lain, jangan ragu untuk bertanya!
+                <div class="message-time">${timeString}</div>
+            `;
+            
+            messagesContainer.appendChild(newMessage);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }, 5000);
+    </script>
+</body>
+</html>
